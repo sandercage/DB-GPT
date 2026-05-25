@@ -108,7 +108,7 @@ async def test_auth():
     return {"status": "ok"}
 
 
-@router.post("/spaces")
+@router.post("/spaces", dependencies=[Depends(check_api_key)])
 async def create(
     request: SpaceServeRequest,
     service: Service = Depends(get_service),
@@ -297,14 +297,15 @@ async def query_page(
     return Result.succ(service.get_document_list_page({}, page, page_size))
 
 
-@router.post("/documents/chunks/add")
+@router.post("/documents/chunks/add", dependencies=[Depends(check_api_key)])
 async def add_documents_chunks(
     doc_name: str = Form(...),
     space_id: int = Form(...),
     content: List[str] = Form(None),
     service: Service = Depends(get_service),
 ) -> Result:
-    """ """
+    """Add chunks to a document."""
+    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 @router.post("/documents/sync", dependencies=[Depends(check_api_key)])

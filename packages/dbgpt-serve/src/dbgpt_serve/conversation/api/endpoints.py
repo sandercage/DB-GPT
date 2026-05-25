@@ -157,6 +157,8 @@ async def delete(con_uid: str, service: Service = Depends(get_service)):
         con_uid (str): The conversation UID
         service (Service): The service
     """
+    if not con_uid or not con_uid.strip():
+        raise HTTPException(status_code=400, detail="con_uid is required")
     service.delete(ServeRequest(conv_uid=con_uid))
     return Result.succ(None)
 
@@ -175,6 +177,8 @@ async def clear(
         con_uid (str): The conversation UID
         service (Service): The service
     """
+    if not con_uid or not con_uid.strip():
+        raise HTTPException(status_code=400, detail="con_uid is required")
     service.clear(ServeRequest(conv_uid=con_uid))
     return Result.succ(None)
 
@@ -231,6 +235,8 @@ async def list_latest_conv(
 )
 async def get_history_messages(con_uid: str, service: Service = Depends(get_service)):
     """Get the history messages of a conversation"""
+    if not con_uid or not con_uid.strip():
+        raise HTTPException(status_code=400, detail="con_uid is required")
     return Result.succ(service.get_history_messages(ServeRequest(conv_uid=con_uid)))
 
 

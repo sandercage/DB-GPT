@@ -218,6 +218,8 @@ async def db_connect_edit(
 
 @router.post("/v1/chat/db/delete", response_model=Result[bool])
 async def db_connect_delete(db_name: str = None):
+    if not db_name:
+        return Result.failed(code="E1001", msg="db_name is required")
     CFG.local_db_manager.db_summary_client.delete_db_profile(db_name)
     return Result.succ(CFG.local_db_manager.delete_db(db_name))
 
@@ -251,8 +253,10 @@ async def test_connect(
 
 @router.post("/v1/chat/db/summary", response_model=Result[bool])
 async def db_summary(db_name: str, db_type: str):
+    if not db_name or not db_type:
+        return Result.failed(code="E1001", msg="db_name and db_type are required")
     # TODO Change the synchronous call to the asynchronous call
-    async_db_summary_embedding(db_name, db_type)
+    await async_db_summary_embedding(db_name, db_type)
     return Result.succ(True)
 
 

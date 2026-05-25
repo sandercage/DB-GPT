@@ -108,6 +108,8 @@ async def space_list(request: KnowledgeSpaceRequest):
 @router.post("/knowledge/space/delete")
 def space_delete(request: KnowledgeSpaceRequest):
     logger.info(f"/space/delete params: {request}")
+    if not request.name:
+        return Result.failed(code="E000X", msg="space name is required")
     try:
         # delete Files in 'pilot/data/
         safe_space_name = os.path.basename(request.name)
@@ -368,7 +370,9 @@ def graph_vis(space_name: str, query_request: GraphVisRequest):
 
 @router.post("/knowledge/{space_name}/document/delete")
 def document_delete(space_name: str, query_request: DocumentQueryRequest):
-    print(f"/document/list params: {space_name}, {query_request}")
+    logger.info(f"/document/delete params: {space_name}, {query_request}")
+    if not query_request.doc_name:
+        return Result.failed(code="E000X", msg="doc_name is required")
     try:
         return Result.succ(
             knowledge_space_service.delete_document(space_name, query_request.doc_name)
@@ -485,6 +489,10 @@ async def batch_document_sync(
     logger.info(f"Received params: {space_name}, {request}")
     try:
         space = service.get({"name": space_name})
+        if space is None:
+            return Result.failed(
+                code="E000X", msg=f"space {space_name} not found"
+            )
         for sync_request in request:
             sync_request.space_id = space.id
         doc_ids = await service.sync_document(requests=request)
@@ -541,10 +549,12 @@ def chunk_edit(
 
 
 @router.post("/knowledge/{vector_name}/query")
-def similarity_query(space_name: str, query_request: KnowledgeQueryRequest):
-    print(f"Received params: {space_name}, {query_request}")
+def similarity_query(vector_name: str, query_request: KnowledgeQueryRequest):
+    logger.info(f"Received params: {vector_name}, {query_request}")
+    if not query_request.query:
+        return Result.failed(code="E000X", msg="query is required")
     storage_manager = StorageManager.get_instance(CFG.SYSTEM_APP)
-    vector_store_connector = storage_manager.create_vector_store(index_name=space_name)
+    vector_store_connector = storage_manager.create_vector_store(index_name=vector_name)
     retriever = EmbeddingRetriever(
         top_k=query_request.top_k, index_store=vector_store_connector
     )

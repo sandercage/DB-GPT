@@ -166,7 +166,7 @@ async def update(
         return Result.failed(msg=str(e))
 
 
-@router.delete("/flows/{uid}")
+@router.delete("/flows/{uid}", dependencies=[Depends(check_api_key)])
 async def delete(
     uid: str, service: Service = Depends(get_service)
 ) -> Result[ServerResponse]:
@@ -182,7 +182,7 @@ async def delete(
     return Result.succ(inst)
 
 
-@router.get("/flows/{uid}")
+@router.get("/flows/{uid}", dependencies=[Depends(check_api_key)])
 async def get_flows(uid: str, service: Service = Depends(get_service)):
     """Get a Flow entity by uid
 

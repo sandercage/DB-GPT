@@ -178,11 +178,11 @@ def sanitize_sql(sql: str, db_type: str = None) -> Tuple[bool, str, dict]:
 @router.post("/v1/editor/sql/run", response_model=Result[SqlRunData])
 async def editor_sql_run(run_param: dict = Body()):
     logger.info(f"editor_sql_run:{run_param}")
-    db_name = run_param["db_name"]
-    sql = run_param["sql"]
+    db_name = run_param.get("db_name")
+    sql = run_param.get("sql")
 
-    if not db_name and not sql:
-        return Result.failed(msg="SQL run param error！")
+    if not db_name or not sql:
+        return Result.failed(msg="db_name and sql are required")
 
     # Get database connection
     conn = CFG.local_db_manager.get_connector(db_name)
@@ -253,17 +253,21 @@ async def get_editor_chart_info(
     param: dict = Body(), editor_service: EditorService = Depends(get_edit_service)
 ):
     logger.info(f"get_editor_chart_info:{param}")
-    conv_uid = param["con_uid"]
-    chart_title = param["chart_title"]
+    conv_uid = param.get("con_uid")
+    chart_title = param.get("chart_title")
+    if not conv_uid or not chart_title:
+        return Result.failed(msg="con_uid and chart_title are required")
     return editor_service.get_editor_chart_info(conv_uid, chart_title, CFG)
 
 
 @router.post("/v1/editor/chart/run", response_model=Result[ChartRunData])
 async def chart_run(run_param: dict = Body()):
     logger.info(f"chart_run:{run_param}")
-    db_name = run_param["db_name"]
-    sql = run_param["sql"]
-    chart_type = run_param["chart_type"]
+    db_name = run_param.get("db_name")
+    sql = run_param.get("sql")
+    chart_type = run_param.get("chart_type")
+    if not db_name or not sql or not chart_type:
+        return Result.failed(msg="db_name, sql, and chart_type are required")
 
     # Get database connection
     db_conn = CFG.local_db_manager.get_connector(db_name)
