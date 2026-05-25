@@ -28,6 +28,7 @@ from dbgpt_app.openapi.editor_view_model import (
 from dbgpt_app.scene import ChatFactory
 from dbgpt_app.scene.chat_dashboard.data_loader import DashboardDataLoader
 from dbgpt_serve.conversation.serve import Serve as ConversationServe
+from dbgpt_serve.utils.auth import UserRequest, get_user_from_headers
 
 router = APIRouter()
 CFG = Config()
@@ -46,7 +47,11 @@ def get_edit_service() -> EditorService:
 
 @router.get("/v1/editor/db/tables", response_model=Result[DataNode])
 async def get_editor_tables(
-    db_name: str, page_index: int, page_size: int, search_str: str = ""
+    db_name: str,
+    page_index: int,
+    page_size: int,
+    search_str: str = "",
+    user_token: UserRequest = Depends(get_user_from_headers),
 ):
     logger.info(f"get_editor_tables:{db_name},{page_index},{page_size},{search_str}")
     db_conn = CFG.local_db_manager.get_connector(db_name)
@@ -73,7 +78,9 @@ async def get_editor_tables(
 
 @router.get("/v1/editor/sql/rounds", response_model=Result[List[ChatDbRounds]])
 async def get_editor_sql_rounds(
-    con_uid: str, editor_service: EditorService = Depends(get_edit_service)
+    con_uid: str,
+    editor_service: EditorService = Depends(get_edit_service),
+    user_token: UserRequest = Depends(get_user_from_headers),
 ):
     logger.info("get_editor_sql_rounds:{con_uid}")
     try:
@@ -86,7 +93,10 @@ async def get_editor_sql_rounds(
 
 @router.get("/v1/editor/sql", response_model=Result[List[Dict]])
 async def get_editor_sql(
-    con_uid: str, round: int, editor_service: EditorService = Depends(get_edit_service)
+    con_uid: str,
+    round: int,
+    editor_service: EditorService = Depends(get_edit_service),
+    user_token: UserRequest = Depends(get_user_from_headers),
 ):
     logger.info(f"get_editor_sql:{con_uid},{round}")
     context = editor_service.get_editor_sql_by_round(con_uid, round)
@@ -176,7 +186,10 @@ def sanitize_sql(sql: str, db_type: str = None) -> Tuple[bool, str, dict]:
 
 
 @router.post("/v1/editor/sql/run", response_model=Result[SqlRunData])
-async def editor_sql_run(run_param: dict = Body()):
+async def editor_sql_run(
+    run_param: dict = Body(),
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     logger.info(f"editor_sql_run:{run_param}")
     db_name = run_param["db_name"]
     sql = run_param["sql"]
@@ -222,6 +235,7 @@ async def editor_sql_run(run_param: dict = Body()):
 async def sql_editor_submit(
     sql_edit_context: ChatSqlEditContext = Body(),
     editor_service: EditorService = Depends(get_edit_service),
+    user_token: UserRequest = Depends(get_user_from_headers),
 ):
     logger.info(f"sql_editor_submit:{sql_edit_context.__dict__}")
 
@@ -238,6 +252,7 @@ async def sql_editor_submit(
 async def get_editor_chart_list(
     con_uid: str,
     editor_service: EditorService = Depends(get_edit_service),
+    user_token: UserRequest = Depends(get_user_from_headers),
 ):
     logger.info(
         f"get_editor_sql_rounds:{con_uid}",
@@ -250,7 +265,9 @@ async def get_editor_chart_list(
 
 @router.post("/v1/editor/chart/info", response_model=Result[ChartDetail])
 async def get_editor_chart_info(
-    param: dict = Body(), editor_service: EditorService = Depends(get_edit_service)
+    param: dict = Body(),
+    editor_service: EditorService = Depends(get_edit_service),
+    user_token: UserRequest = Depends(get_user_from_headers),
 ):
     logger.info(f"get_editor_chart_info:{param}")
     conv_uid = param["con_uid"]
@@ -259,7 +276,10 @@ async def get_editor_chart_info(
 
 
 @router.post("/v1/editor/chart/run", response_model=Result[ChartRunData])
-async def chart_run(run_param: dict = Body()):
+async def chart_run(
+    run_param: dict = Body(),
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     logger.info(f"chart_run:{run_param}")
     db_name = run_param["db_name"]
     sql = run_param["sql"]
@@ -313,7 +333,10 @@ async def chart_run(run_param: dict = Body()):
 
 
 @router.post("/v1/chart/editor/submit", response_model=Result[bool])
-async def chart_editor_submit(chart_edit_context: ChatChartEditContext = Body()):
+async def chart_editor_submit(
+    chart_edit_context: ChatChartEditContext = Body(),
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     logger.info(f"sql_editor_submit:{chart_edit_context.__dict__}")
 
     chat_history_fac = ChatHistory()
@@ -332,8 +355,9 @@ async def chart_editor_submit(chart_edit_context: ChatChartEditContext = Body())
                         charts: List = view_data.get("charts")
                         find_chart = list(
                             filter(
-                                lambda x: x["chart_name"]
-                                == chart_edit_context.chart_title,
+                                lambda x: (
+                                    x["chart_name"] == chart_edit_context.chart_title
+                                ),
                                 charts,
                             )
                         )[0]

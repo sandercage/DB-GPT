@@ -1,5 +1,6 @@
 """PDF Knowledge."""
 
+import ast
 import json
 import os
 import re
@@ -182,10 +183,10 @@ class PDFKnowledge(Knowledge):
                         # markdown format
                         markdown_tables = []
                         if temp_table:
-                            header = eval(temp_table[0])
+                            header = ast.literal_eval(temp_table[0])
                             markdown_tables.append(header)
                             for entry in temp_table[1:]:
-                                row = eval(entry)
+                                row = ast.literal_eval(entry)
                                 markdown_tables.append(row)
                             markdown_output = "| " + " | ".join(header) + " |\n"
                             markdown_output += (
@@ -212,10 +213,10 @@ class PDFKnowledge(Knowledge):
                 # markdown format
                 markdown_tables = []
                 if temp_table:
-                    header = eval(temp_table[0])
+                    header = ast.literal_eval(temp_table[0])
                     markdown_tables.append(header)
                     for entry in temp_table[1:]:
-                        row = eval(entry)
+                        row = ast.literal_eval(entry)
                         markdown_tables.append(row)
                     markdown_output = "| " + " | ".join(header) + " |\n"
                     markdown_output += "| " + " | ".join(["---"] * len(header)) + " |\n"

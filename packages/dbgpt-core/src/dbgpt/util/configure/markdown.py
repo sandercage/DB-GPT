@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import shutil
 from dataclasses import is_dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple, Type
@@ -563,9 +564,9 @@ def generate_docs(config_classes: List[Type], output_path: str):
     if output_dir.exists():
         backup_dir = Path("/tmp") / "dbgpt_tmp_backup"
         if backup_dir.exists():
-            os.system(f"rm -rf {backup_dir}")
+            shutil.rmtree(backup_dir)
         # Backup the existing files, Move the existing files to the backup directory
-        os.system(f"mv {output_dir} {backup_dir}")
+        shutil.move(str(output_dir), str(backup_dir))
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -585,8 +586,8 @@ def generate_docs(config_classes: List[Type], output_path: str):
         # Restore the backup
         if backup_dir:
             # Delete the output directory
-            os.system(f"rm -rf {output_dir}")
-            os.system(f"mv {backup_dir} {output_dir}")
+            shutil.rmtree(output_dir)
+            shutil.move(str(backup_dir), str(output_dir))
         raise e
 
     return all_generated_files

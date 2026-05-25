@@ -1,6 +1,6 @@
 """MacOS TTS Voice."""
 
-import os
+import subprocess
 
 from dbgpt.util.speech.base import VoiceBase
 
@@ -14,9 +14,9 @@ class MacOSTTS(VoiceBase):
     def _speech(self, text: str, voice_index: int = 0) -> bool:
         """Play the given text."""
         if voice_index == 0:
-            os.system(f'say "{text}"')
+            subprocess.run(["say", text], check=False)
         elif voice_index == 1:
-            os.system(f'say -v "Ava (Premium)" "{text}"')
+            subprocess.run(["say", "-v", "Ava (Premium)", text], check=False)
         else:
-            os.system(f'say -v Samantha "{text}"')
+            subprocess.run(["say", "-v", "Samantha", text], check=False)
         return True

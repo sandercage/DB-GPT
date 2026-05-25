@@ -1,15 +1,20 @@
-from fastapi import APIRouter, Body, Request
+from fastapi import APIRouter, Body, Depends, Request
 
 from dbgpt_app.openapi.api_v1.feedback.feed_back_db import ChatFeedBackDao
 from dbgpt_app.openapi.api_v1.feedback.feed_back_model import FeedBackBody
 from dbgpt_app.openapi.api_view_model import Result
+from dbgpt_serve.utils.auth import UserRequest, get_user_from_headers
 
 router = APIRouter()
 chat_feed_back = ChatFeedBackDao()
 
 
 @router.get("/v1/feedback/find", response_model=Result[FeedBackBody])
-async def feed_back_find(conv_uid: str, conv_index: int):
+async def feed_back_find(
+    conv_uid: str,
+    conv_index: int,
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     rt = chat_feed_back.get_chat_feed_back(conv_uid, conv_index)
     if rt is not None:
         return Result.succ(
@@ -28,13 +33,19 @@ async def feed_back_find(conv_uid: str, conv_index: int):
 
 
 @router.post("/v1/feedback/commit", response_model=Result[bool])
-async def feed_back_commit(request: Request, feed_back_body: FeedBackBody = Body()):
+async def feed_back_commit(
+    request: Request,
+    feed_back_body: FeedBackBody = Body(),
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     chat_feed_back.create_or_update_chat_feed_back(feed_back_body)
     return Result.succ(True)
 
 
 @router.get("/v1/feedback/select", response_model=Result[dict])
-async def feed_back_select():
+async def feed_back_select(
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     return Result.succ(
         {
             "information": "信息查询",

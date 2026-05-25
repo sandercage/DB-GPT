@@ -60,7 +60,7 @@ class StorageManager(BaseComponent):
                     '   host = "127.0.0.1"\n'
                     "   port = 7687\n"
                     '   username = "admin"\n'
-                    '   password = "73@TuGraph"\n'
+                    '   password = "<your_password>"\n'
                     "See docs/docs/installation/integrations/graph_rag_install.md "
                     "for details."
                 )

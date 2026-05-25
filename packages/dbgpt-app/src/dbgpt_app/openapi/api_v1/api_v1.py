@@ -217,13 +217,19 @@ async def db_connect_edit(
 
 
 @router.post("/v1/chat/db/delete", response_model=Result[bool])
-async def db_connect_delete(db_name: str = None):
+async def db_connect_delete(
+    db_name: str = None,
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     CFG.local_db_manager.db_summary_client.delete_db_profile(db_name)
     return Result.succ(CFG.local_db_manager.delete_db(db_name))
 
 
 @router.post("/v1/chat/db/refresh", response_model=Result[bool])
-async def db_connect_refresh(db_config: DBConfig = Body()):
+async def db_connect_refresh(
+    db_config: DBConfig = Body(),
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     CFG.local_db_manager.db_summary_client.delete_db_profile(db_config.db_name)
     success = await CFG.local_db_manager.async_db_summary_embedding(
         db_config.db_name, db_config.db_type
@@ -250,7 +256,11 @@ async def test_connect(
 
 
 @router.post("/v1/chat/db/summary", response_model=Result[bool])
-async def db_summary(db_name: str, db_type: str):
+async def db_summary(
+    db_name: str,
+    db_type: str,
+    user_token: UserRequest = Depends(get_user_from_headers),
+):
     # TODO Change the synchronous call to the asynchronous call
     async_db_summary_embedding(db_name, db_type)
     return Result.succ(True)

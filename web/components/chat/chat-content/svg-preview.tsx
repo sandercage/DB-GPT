@@ -23,6 +23,25 @@ const SvgPreview = ({ code, language = 'svg' }) => {
   const [zoom, setZoom] = useState(100);
   const { t } = useTranslation();
 
+  // Sanitize SVG content by stripping event handlers and dangerous elements
+  const sanitizeSvg = (svgHtml: string): string => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(svgHtml, 'image/svg+xml');
+    const dangerousTags = ['script', 'foreignObject', 'iframe', 'object', 'embed'];
+    dangerousTags.forEach(tag => {
+      doc.querySelectorAll(tag).forEach(el => el.remove());
+    });
+    const allEls = doc.querySelectorAll('*');
+    allEls.forEach(el => {
+      for (const attr of Array.from(el.attributes)) {
+        if (attr.name.startsWith('on') || (attr.name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    });
+    return new XMLSerializer().serializeToString(doc);
+  };
+
   // Clean up SVG code (remove XML declaration, etc.)
   const cleanSvgCode = svgCode => {
     // Remove XML declaration
@@ -62,7 +81,7 @@ const SvgPreview = ({ code, language = 'svg' }) => {
       cleaned = `${cleaned}</svg>`;
     }
 
-    return cleaned;
+    return sanitizeSvg(cleaned);
   };
 
   // Get SVG content
@@ -197,6 +216,7 @@ const SvgPreview = ({ code, language = 'svg' }) => {
                 >
                   <div
                     className='svg-container'
+                    // SVG content is sanitized via sanitizeSvg() before rendering
                     dangerouslySetInnerHTML={{ __html: getSvgContent() }}
                     style={{
                       maxWidth: '100%',

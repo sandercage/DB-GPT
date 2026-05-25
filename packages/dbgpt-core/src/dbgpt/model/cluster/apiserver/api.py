@@ -897,9 +897,10 @@ def initialize_apiserver(
         import uvicorn
 
         # https://github.com/encode/starlette/issues/617
+        allowed_origins = os.environ.get("DBGPT_CORS_ALLOWED_ORIGINS", "*").split(",")
         cors_app = CORSMiddleware(
             app=app,
-            allow_origins=["*"],
+            allow_origins=allowed_origins,
             allow_credentials=True,
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
             allow_headers=["*"],
